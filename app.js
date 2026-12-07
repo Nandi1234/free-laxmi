@@ -338,17 +338,27 @@ function distanceKm(a, b) {
     x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x))
 }
+// $('locateDealers').addEventListener('click', async () => {
+//   const btn = $('locateDealers');
+//   setLoading(btn, true, 'Getting location…');
+//   try {
+//     currentPosition = await getPosition();
+//     updateSelectedDealer()
+//     populateVisitDealers();
+//     toast('Dealer distances calculated from your current location.')
+//   } catch (e) {
+//     toast(e.message, true)
+//   } finally {
+//     setLoading(btn, false)
+//   }
+// });
+
 $('locateDealers').addEventListener('click', async () => {
-  const btn = $('locateDealers');
-  setLoading(btn, true, 'Getting location…');
   try {
     currentPosition = await getPosition();
-    populateVisitDealers();
-    toast('Dealer distances calculated from your current location.')
-  } catch (e) {
-    toast(e.message, true)
-  } finally {
-    setLoading(btn, false)
+    updateSelectedDealer();
+  } catch (error) {
+    toast('Unable to get your location.', true);
   }
 });
 
@@ -363,11 +373,57 @@ function populateVisitDealers() {
 }
 $('visitDealer').addEventListener('change', updateSelectedDealer);
 
-function updateSelectedDealer() {
-  const d = dealers.find(x => x.id === $('visitDealer').value);
-  $('selectedDealerInfo').textContent = d ? `${d.address}${currentPosition ? ' · ' + distanceKm(currentPosition, d).toFixed(2) + ' km away (straight-line distance)' : ''}` : 'Select a dealer to see its address and distance.'
-}
+// function updateSelectedDealer() {
+//   const d = dealers.find(x => x.id === $('visitDealer').value);
+//   $('selectedDealerInfo').textContent = d ? `${d.address}${currentPosition ? ' · ' + distanceKm(currentPosition, d).toFixed(2) + ' km away (straight-line distance)' : ''}` : 'Select a dealer to see its address and distance.'
+// }
 
+function updateSelectedDealer() {
+  const select = $('visitDealer');
+
+  // Filter dealers within 50 km
+  const nearbyDealers = dealers
+    .filter(d =>
+      Number.isFinite(Number(d.lat)) &&
+      Number.isFinite(Number(d.lng))
+    )
+    .map(d => ({
+      ...d,
+      distance: currentPosition
+        ? distanceKm(currentPosition, d)
+        : Infinity
+    }))
+    .filter(d => d.distance <= 50)
+    .sort((a, b) => a.distance - b.distance);
+
+  // Remember currently selected dealer
+  const selectedId = select.value;
+
+  // Rebuild dropdown
+  select.innerHTML = '<option value="">Select a dealer...</option>';
+
+  nearbyDealers.forEach(d => {
+    const option = document.createElement('option');
+    option.value = d.id;
+    option.textContent =
+      `${d.name} - ${d.distance.toFixed(2)} km away`;
+    select.appendChild(option);
+  });
+
+  // Restore selection if still within 50 km
+  if (nearbyDealers.some(d => d.id === selectedId)) {
+    select.value = selectedId;
+  }
+
+  // Update selected dealer information
+  const d = nearbyDealers.find(x => x.id === select.value);
+
+  $('selectedDealerInfo').textContent = d
+    ? `${d.address} · ${d.distance.toFixed(2)} km away (straight-line distance)`
+    : currentPosition
+      ? 'No dealer selected. Only dealers within 50 km are shown.'
+      : 'Get your current location to see dealers within 50 km.';
+}
 
 let cameraStream = null;
 let capturedPhotoFile = null;

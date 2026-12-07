@@ -844,4 +844,30 @@ textarea {
         }
     }
 
+    @media (max-width: 768px) {
+        .sidebar-bottom {
+            display: flex !important;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .sidebar-bottom .user-mini {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #logoutBtn {
+            display: flex !important;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            cursor: pointer;
+        }
+    }
+
 }

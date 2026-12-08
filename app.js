@@ -362,6 +362,18 @@ $('locateDealers').addEventListener('click', async () => {
   }
 });
 
+async function hasCheckedInToday() {
+  const attendanceQuery = query(
+    collection(db, 'attendance'),
+    where('userId', '==', currentUser.uid),
+    where('checkIn', '>=', localDayStart()),
+    limit(1)
+  );
+
+  const snapshot = await getDocs(attendanceQuery);
+  console.log("hasCheckedInToday snapshot", snapshot);
+  return !snapshot.empty;
+}
 function populateVisitDealers() {
   const sel = $('visitDealer');
   if (!sel) return;
@@ -521,6 +533,17 @@ function stopCamera() {
 
 $('visitForm').addEventListener('submit', async e => {
   e.preventDefault();
+  try {
+    const checkedIn = await hasCheckedInToday();
+    if (!checkedIn) {
+      toast('Please check in first before submitting a visit.', true);
+      return;
+    }
+  } catch (error) {
+    console.error('Attendance verification failed:', error);
+    toast('Could not verify your check-in. Please try again.', true);
+    return;
+  }
   const btn = $('submitVisitBtn');
   const dealer = dealers.find(d => d.id === $('visitDealer').value),
     file = capturedPhotoFile;

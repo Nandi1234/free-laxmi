@@ -844,6 +844,124 @@ textarea {
         }
     }
 
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 20px;
+    }
+
+    .table-wrap table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+    .table-wrap th,
+    .table-wrap td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .table-wrap th {
+        white-space: nowrap;
+    }
+
+
+
+/* FIELDOPS VISIT REPORT TABLE */
+
+#page-reports .visit-report-table-wrap {
+  width: 100%;
+  margin-top: 20px;
+  overflow-x: auto;
+  border: 1px solid #e5e1ed;
+  border-radius: 12px;
+  background: #fff;
+}
+
+#page-reports table.visit-report-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  font-size: 13px;
+  text-align: left;
+}
+
+#page-reports .visit-report-table thead th {
+  background: #f3effb !important;
+  color: #49376e !important;
+  padding: 15px 16px !important;
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+  border-bottom: 1px solid #e5e1ed;
+}
+
+#page-reports .visit-report-table tbody td {
+  padding: 14px 16px !important;
+  color: #383447;
+  border-bottom: 1px solid #eeeaf4;
+  vertical-align: middle;
+}
+
+#page-reports .visit-report-table tbody tr:nth-child(even) {
+  background: #faf9fc !important;
+}
+
+#page-reports .visit-report-table tbody tr:hover {
+  background: #f3efff !important;
+}
+
+#page-reports .visit-report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#page-reports .visit-report-table td:nth-child(5) {
+  color: #7138c8;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#page-reports .visit-report-table td a {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: #eee7ff;
+  color: #7028d8 !important;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+#page-reports .visit-report-table td a:hover {
+  background: #dfd1ff;
+}
+
+@media (max-width: 768px) {
+  #page-reports .visit-report-table {
+    min-width: 900px;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .visit-report-table-wrap {
+    margin-top: 15px;
+    border-radius: 9px;
+  }
+
+  .visit-report-table {
+    min-width: 850px;
+  }
+
+  .visit-report-table thead th,
+  .visit-report-table tbody td {
+    padding: 12px;
+  }
+}
+
+
     @media (max-width: 768px) {
         .sidebar-bottom {
             display: flex !important;

@@ -831,5 +831,200 @@ $('refreshNearbyDealers').addEventListener(
   loadNearbyDealers
 );
 
+
+let visitReportRows = [];
+
+function formatReportDate(timestamp) {
+  if (!timestamp) return '';
+
+  const date = timestamp.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp);
+
+  return date.toLocaleString('en-IN');
+}
+
+// Load visit records for the selected date range
+async function loadVisitReports() {
+  const fromValue = $('reportFromDate').value;
+  const toValue = $('reportToDate').value;
+
+  const status = $('reportStatus');
+  const tbody = $('visitReportTable');
+  const downloadBtn = $('downloadVisitExcel');
+
+  if (!roleIsAdmin()) {
+    toast('Only administrators can view visit reports.', true);
+    return;
+  }
+
+  if (!fromValue || !toValue) {
+    toast('Please select both dates.', true);
+    return;
+  }
+
+  if (fromValue > toValue) {
+    toast('From Date cannot be after To Date.', true);
+    return;
+  }
+
+  status.textContent = 'Loading visit records...';
+  tbody.replaceChildren();
+  downloadBtn.disabled = true;
+  visitReportRows = [];
+
+  try {
+    // Local start of the From Date
+    const startDate = new Date(fromValue + 'T00:00:00');
+
+    // Exclusive end: midnight after the To Date
+    const endDate = new Date(toValue + 'T00:00:00');
+    endDate.setDate(endDate.getDate() + 1);
+
+    const visitsQuery = query(
+      collection(db, 'visits'),
+      where('createdAt', '>=', startDate),
+      where('createdAt', '<', endDate),
+      orderBy('createdAt', 'desc')
+    );
+
+    const snapshot = await getDocs(visitsQuery);
+
+    visitReportRows = snapshot.docs.map(docSnap => {
+      const v = docSnap.data();
+
+      return {
+        'Visit ID': docSnap.id,
+        'Date & Time': formatReportDate(v.createdAt),
+        'Employee': v.userName || '',
+        'Employee UID': v.userId || '',
+        'Dealer': v.dealerName || '',
+        'Dealer Address': v.dealerAddress || '',
+        'Distance (KM)': v.distanceKm ?? '',
+        'Visit Notes': v.notes || '',
+        'Employee Latitude': v.employeeLat ?? '',
+        'Employee Longitude': v.employeeLng ?? '',
+        'Dealer Latitude': v.dealerLat ?? '',
+        'Dealer Longitude': v.dealerLng ?? '',
+        'Photo URL': v.photoUrl || ''
+      };
+    });
+
+    if (visitReportRows.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      td.textContent = 'No visit records found for this date range.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+
+      status.textContent = 'No records found.';
+      return;
+    }
+
+    snapshot.docs.forEach(docSnap => {
+      const v = docSnap.data();
+      const tr = document.createElement('tr');
+
+      const values = [
+        formatReportDate(v.createdAt),
+        v.userName || '',
+        v.dealerName || '',
+        v.dealerAddress || '',
+        v.distanceKm != null ? Number(v.distanceKm).toFixed(2) + ' km' : '',
+        v.notes || ''
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const photoCell = document.createElement('td');
+
+      if (v.photoUrl) {
+        const link = document.createElement('a');
+        link.href = v.photoUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'View Photo';
+        photoCell.appendChild(link);
+      } else {
+        photoCell.textContent = 'No photo';
+      }
+
+      tr.appendChild(photoCell);
+      tbody.appendChild(tr);
+    });
+
+    status.textContent =
+      `${visitReportRows.length} visit record(s) found.`;
+
+    downloadBtn.disabled = false;
+
+  } catch (error) {
+    console.error('Visit report error:', error);
+    status.textContent = 'Unable to load visit records.';
+    toast(error.message || 'Could not load visit reports.', true);
+  }
+}
+
+// Download filtered records as Excel
+function downloadVisitExcel() {
+  if (!roleIsAdmin()) {
+    toast('Only administrators can download reports.', true);
+    return;
+  }
+
+  if (!visitReportRows.length) {
+    toast('No visit records available to download.', true);
+    return;
+  }
+
+  if (typeof XLSX === 'undefined') {
+    toast('Excel library is not loaded. Refresh the page.', true);
+    return;
+  }
+   const excelData = visitReportRows.map(v => ({
+    'Date & Time': v['Date & Time'],
+    'Employee': v['Employee'],
+    'Dealer': v['Dealer'],
+    'Address': v['Dealer Address'],
+    'Visit Notes': v['Visit Notes']
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(excelData);
+
+  worksheet['!cols'] = [
+    { wch: 25 }, { wch: 22 }, { wch: 22 },
+    { wch: 35 }, { wch: 15 }, { wch: 25 },
+    { wch: 30 }, { wch: 40 }, { wch: 18 },
+    { wch: 18 }, { wch: 18 }, { wch: 18 },
+    { wch: 60 }
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    'Visit Records'
+  );
+
+  const from = $('reportFromDate').value;
+  const to = $('reportToDate').value;
+
+  XLSX.writeFile(
+    workbook,
+    `FieldOps_Visit_Reports_${from}_to_${to}.xlsx`
+  );
+}
+
+// Button listeners
+$('loadVisitReports').addEventListener('click', loadVisitReports);
+$('downloadVisitExcel').addEventListener('click', downloadVisitExcel);
+
+
 updateClock();
 setInterval(updateClock, 1000);

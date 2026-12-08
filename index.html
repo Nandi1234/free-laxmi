@@ -34,6 +34,7 @@
       <button class="nav admin-only" data-page="dealers">⌖ <span>Dealers</span></button>
       <button class="nav" data-page="attendance">◷ <span>Attendance</span></button>
       <button class="nav" data-page="visits">☑ <span>Dealer visits</span></button>
+      <button class="nav" data-page="reports">☑ <span>Visit Reports</span></button>
       <div class="sidebar-bottom">
         <div class="user-mini">
           <div class="avatar" id="userAvatar">U</div>
@@ -131,9 +132,9 @@
                   placeholder="Dealer / business name"></label><label>Address<textarea id="dealerAddress" required
                   rows="3" maxlength="500" placeholder="Full address"></textarea></label>
               <div class="inline-fields"><label>Latitude<input id="dealerLat" type="number" step="any" min="-90"
-                    max="90" required placeholder="22.5726" disabled></label><label>Longitude<input id="dealerLng" type="number"
-                    step="any" min="-180" max="180" required placeholder="88.3639" disabled></label></div><button
-                class="secondary" type="button" id="useDealerLocation">◎ Use my current location</button><button
+                    max="90" required placeholder="22.5726" disabled></label><label>Longitude<input id="dealerLng"
+                    type="number" step="any" min="-180" max="180" required placeholder="88.3639" disabled></label></div>
+              <button class="secondary" type="button" id="useDealerLocation">◎ Use my current location</button><button
                 class="primary" type="submit">＋ Save dealer</button>
             </form>
           </div>
@@ -174,28 +175,28 @@
         </div>
       </section>
       <section id="page-visits" class="page hidden">
-      
-      <div class="content-card nearby-dealers-card">
-        <div class="section-head">
-          <div>
-            <h3>Dealers within 50 km</h3>
-            <p class="muted">Find dealers near your current location.</p>
+
+        <div class="content-card nearby-dealers-card">
+          <div class="section-head">
+            <div>
+              <h3>Dealers within 50 km</h3>
+              <p class="muted">Find dealers near your current location.</p>
+            </div>
+            <button type="button" class="secondary" id="refreshNearbyDealers">
+              ◎ Find nearby dealers
+            </button>
           </div>
-          <button type="button" class="secondary" id="refreshNearbyDealers">
-            ◎ Find nearby dealers
-          </button>
+
+          <p id="nearbyDealerStatus" class="muted">
+            Get your location to find nearby dealers.
+          </p>
+
+          <div id="nearbyDealerList" class="list-area">
+            <p class="muted">Nearby dealers will appear here.</p>
+          </div>
         </div>
 
-        <p id="nearbyDealerStatus" class="muted">
-          Get your location to find nearby dealers.
-        </p>
-
-        <div id="nearbyDealerList" class="list-area">
-          <p class="muted">Nearby dealers will appear here.</p>
-        </div>
-      </div>
-  
-      <div class="two-col">
+        <div class="two-col">
           <div class="content-card">
             <div class="section-head">
               <div>
@@ -257,8 +258,68 @@
           </div>
         </div>
       </section>
+
+      <section id="page-reports" class="page hidden">
+
+        <div class="content-card">
+          <div class="section-head">
+            <div>
+              <h2>Visit Reports</h2>
+              <p class="muted">View and download employee visit records.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              From Date
+              <input type="date" id="reportFromDate" required>
+            </label>
+
+            <label>
+              To Date
+              <input type="date" id="reportToDate" required>
+            </label>
+
+            <button type="button" class="primary" id="loadVisitReports">
+              View Records
+            </button>
+
+            <button type="button" class="secondary" id="downloadVisitExcel" disabled>
+              Download Excel
+            </button>
+          </div>
+
+          <p id="reportStatus" class="muted">
+            Select a date range to view visit records.
+          </p>
+
+          <div class="visit-report-table-wrap">
+            <table class="visit-report-table">
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Employee</th>
+                  <th>Dealer</th>
+                  <th>Address</th>
+                  <th>Distance</th>
+                  <th>Notes</th>
+                  <th>Photo</th>
+                </tr>
+              </thead>
+              <tbody id="visitReportTable">
+                <tr>
+                  <td colspan="7">No records loaded.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
     </main>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 
